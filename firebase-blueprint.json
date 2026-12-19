@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Marker document granting platform moderation rights. Managed strictly outside client SDKs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public learner profile without PII. Privileged fields (role, badges, isVerified) are server-locked.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "educationLevel": { "type": "string", "enum": ["high_school", "university", "tvet"] },
+        "subjects": { "type": "array", "description": "Up to 10 chosen academic subjects" },
+        "bio": { "type": "string", "maxLength": 280 },
+        "role": { "type": "string", "enum": ["student", "mentor", "moderator", "admin"] },
+        "badges": { "type": "array", "description": "Server-locked contributor badges" },
+        "isVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarUrl",
+        "educationLevel",
+        "subjects",
+        "bio",
+        "role",
+        "badges",
+        "isVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII record readable and writable strictly by the owning user or admin.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 254 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Opt-in personal learning goal private by default.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["notes", "helpful", "sessions", "reviews", "custom"] },
+        "target": { "type": "number" },
+        "current": { "type": "number" },
+        "period": { "type": "string", "enum": ["weekly", "monthly"] },
+        "isPublic": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "type",
+        "target",
+        "current",
+        "period",
+        "isPublic",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification fetched only when bell is opened with limit(20).",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["helpful", "comment", "rsvp", "review", "system", "moderation"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "targetPostId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "type", "message", "targetPostId", "read", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved post reference atomically synced with post bookmarkCount.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["note", "question", "video", "opportunity", "peer_review", "live_class"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "title", "subject", "type", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Unified feed item, E-Library resource, peer review draft, live class, or opportunity.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["note", "question", "video", "opportunity", "peer_review", "live_class"] },
+        "subject": {
+          "type": "string",
+          "enum": [
+            "Mathematics",
+            "Biology",
+            "Chemistry",
+            "Physics",
+            "Computer Science",
+            "Economics",
+            "Literature",
+            "History",
+            "Business Studies",
+            "Engineering",
+            "General"
+          ]
+        },
+        "educationLevel": { "type": "string", "enum": ["high_school", "university", "tvet"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "resourceUrl": { "type": "string", "maxLength": 500 },
+        "license": {
+          "type": "string",
+          "enum": ["CC-BY-4.0", "Open-License", "Original-Notes", "Fair-Use-Summary", "External-Link", "None"]
+        },
+        "meetingPlatform": { "type": "string", "enum": ["Google Meet", "Jitsi Meet", "Zoom", "None"] },
+        "scheduledAt": { "type": "string", "maxLength": 64 },
+        "deadline": { "type": "string", "maxLength": 64 },
+        "organization": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array", "description": "Up to 5 short lowercase topic tags" },
+        "coverImage": { "type": "string", "maxLength": 300 },
+        "isPinned": { "type": "boolean" },
+        "isSeeded": { "type": "boolean" },
+        "helpfulCount": { "type": "number" },
+        "bookmarkCount": { "type": "number" },
+        "commentCount": { "type": "number" },
+        "rsvpCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorAvatar",
+        "type",
+        "subject",
+        "educationLevel",
+        "title",
+        "summary",
+        "resourceUrl",
+        "license",
+        "meetingPlatform",
+        "scheduledAt",
+        "deadline",
+        "organization",
+        "tags",
+        "coverImage",
+        "isPinned",
+        "isSeeded",
+        "helpfulCount",
+        "bookmarkCount",
+        "commentCount",
+        "rsvpCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostReaction": {
+      "title": "PostReaction",
+      "description": "Atomic marker doc for helpful vote or live class RSVP.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Threaded reply or structured peer document review feedback.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "reviewTag": { "type": "string", "enum": ["general", "clarity", "structure", "citations", "answer"] },
+        "isFlagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorAvatar", "text", "reviewTag", "isFlagged", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation queue report submitted via one-tap reporting.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["post", "comment", "user"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentPostId": { "type": "string", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 200 },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "enum": ["copyright", "spam", "harassment", "exam_leak"] },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "targetType",
+        "targetId",
+        "parentPostId",
+        "targetTitle",
+        "reporterId",
+        "reason",
+        "details",
+        "status",
+        "resolutionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Server-write-only verified voluntary contribution record.",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD"] },
+        "method": { "type": "string", "enum": ["mpesa", "card", "external"] },
+        "donorUid": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["verified", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["amount", "currency", "method", "donorUid", "reference", "status", "createdAt"]
+    },
+    "SeedSentinel": {
+      "title": "SeedSentinel",
+      "description": "One-time flag preventing repeated demo seeding writes.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededBy", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin UID marker documents (server/console-only)."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public learner profiles with server-locked role, badges, and isVerified fields."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private PII (email) isolated strictly to owner and admin."
+    },
+    "/users/{uid}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/Goal" },
+      "description": "Private opt-in weekly/monthly study goals."
+    },
+    "/users/{uid}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications queried with limit(20) on bell open."
+    },
+    "/users/{uid}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Bookmarked posts synced atomically with post bookmarkCount."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Unified paginated academic feed and E-Library source."
+    },
+    "/posts/{postId}/helpful/{uid}": {
+      "schema": { "$ref": "#/entities/PostReaction" },
+      "description": "Per-user helpful marker synced atomically with helpfulCount."
+    },
+    "/posts/{postId}/rsvps/{uid}": {
+      "schema": { "$ref": "#/entities/PostReaction" },
+      "description": "Per-user live class RSVP marker synced atomically with rsvpCount."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Active post discussion replies and peer review feedback."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "One-tap moderation queue reports."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/Donation" },
+      "description": "Server-write-only verified donation ledger."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedSentinel" },
+      "description": "One-time seeding sentinel document."
+    }
+  }
+}

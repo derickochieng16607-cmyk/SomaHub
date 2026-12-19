@@ -1,0 +1,6 @@
+{
+  "name": "SomaHub",
+  "description": "Free, community-driven social learning platform with subject feeds, E-Library, peer review, live class scheduling, opt-in goals, moderation queue, and transparent voluntary donations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
